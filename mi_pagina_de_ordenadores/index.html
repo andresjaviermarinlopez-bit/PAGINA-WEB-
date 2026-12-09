@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ordenadores | Tienda y taller</title>
+<style>
+:root{--o:#00b4ff;--o2:#6fe3ff;--txt:#f2f7ff;--suave:#9fb0c8;--p:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#050816}
+body{font-family:"Helvetica Neue","Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;font-weight:300;color:var(--txt);line-height:1.5;overflow-x:hidden}
+
+/* fondo vivo */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 14s ease-in-out infinite}
+.b1{width:48vmax;height:48vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,var(--o),transparent 70%);translate:calc(var(--p)*-30vw) calc(var(--p)*-18vh)}
+.b2{width:36vmax;height:36vmax;right:-10vmax;bottom:-12vmax;background:radial-gradient(circle,var(--o2),transparent 70%);animation-delay:-5s;translate:calc(var(--p)*-45vw) calc(var(--p)*-30vh)}
+.b3{width:30vmax;height:30vmax;left:40vw;top:30vh;background:radial-gradient(circle,#0a3fb8,transparent 70%);animation-delay:-9s;translate:calc(var(--p)*-60vw) calc(var(--p)*-10vh)}
+@keyframes drift{50%{transform:translate(7vw,-6vh) scale(1.18)}}
+.spot{position:fixed;left:var(--cx,50vw);top:var(--cy,50vh);width:42vmax;height:42vmax;translate:-50% -50%;background:radial-gradient(circle,rgba(0,150,255,.2),transparent 60%);pointer-events:none;z-index:0}
+
+/* scroll diagonal: el scroll vertical mueve la pista a la derecha y un poco hacia abajo */
+.stage{position:fixed;inset:0;overflow:hidden;z-index:1}
+.track{display:flex;align-items:flex-start;width:max-content;will-change:transform}
+.panel{flex:0 0 100vw;height:100vh;display:flex;align-items:center;padding:5.5rem clamp(1.2rem,8vw,8rem) 2rem;margin-top:calc(var(--i)*14vh)}
+.in{width:100%;max-width:1100px}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*90ms)}
+.panel.on .rv{opacity:1;transform:none}
+
+/* tipografía minimalista */
+.tag{color:var(--o2);font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:1.2rem}
+h1{font-size:clamp(3rem,11vw,9rem);font-weight:200;line-height:.95;letter-spacing:-.045em}
+h2{font-size:clamp(2.4rem,7vw,5.5rem);font-weight:200;letter-spacing:-.04em;line-height:1;margin-bottom:1.5rem}
+.g{background:linear-gradient(90deg,var(--o),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(0,170,255,.6))}
+.sub{max-width:34rem;margin:1.6rem 0 2.2rem;font-size:clamp(1rem,1.6vw,1.3rem);color:var(--suave)}
+.row{display:flex;flex-wrap:wrap;gap:1rem}
+
+/* LIQUID GLASS */
+.glass{position:relative;isolation:isolate;overflow:hidden;display:inline-block;font:inherit;font-weight:500;letter-spacing:.03em;color:#fff;text-decoration:none;padding:.95em 1.9em;border:0;border-radius:999px;cursor:pointer;
+background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 45%,rgba(0,150,255,.2));
+-webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.12);backdrop-filter:blur(16px) saturate(190%) brightness(1.12);
+box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -12px 22px rgba(0,150,255,.28),inset 0 0 0 1px rgba(255,255,255,.18),0 12px 32px rgba(0,130,255,.35),0 2px 6px rgba(0,0,0,.6);
+transform:translate(var(--tx,0),var(--ty,0)) scale(var(--s,1));transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,background .3s}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(130px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.6),transparent 62%);mix-blend-mode:overlay;opacity:0;transition:opacity .3s}
+.glass::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;z-index:-1;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-22deg)}
+.glass:hover{--s:1.07;box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -14px 26px rgba(0,150,255,.45),inset 0 0 0 1px rgba(255,255,255,.3),0 18px 48px rgba(0,130,255,.6),0 2px 6px rgba(0,0,0,.6)}
+.glass:hover::before{opacity:1}
+.glass:hover::after{animation:sweep .9s ease}
+.glass:active{--s:.92;transition-duration:.1s}
+@keyframes sweep{to{left:130%}}
+.glass:focus-visible{outline:2px solid var(--o2);outline-offset:4px}
+.pri{background:linear-gradient(120deg,rgba(110,205,255,.65),rgba(0,150,255,.55),rgba(110,205,255,.65));background-size:200% 100%;animation:flow 4s linear infinite,breathe 3s ease-in-out infinite}
+@keyframes flow{to{background-position:-200% 0}}
+@keyframes breathe{50%{box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -12px 22px rgba(0,150,255,.4),inset 0 0 0 1px rgba(255,255,255,.25),0 14px 60px rgba(0,150,255,.75),0 2px 6px rgba(0,0,0,.6)}}
+.sel{background:linear-gradient(135deg,rgba(110,205,255,.6),rgba(0,150,255,.5))}
+.sm{padding:.55em 1.2em;font-size:.9rem}
+.rip{position:absolute;z-index:-1;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+/* cabecera */
+.top{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.6rem;padding:.4rem .5rem;border-radius:999px;max-width:calc(100vw - 1.4rem);
+background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.1),0 10px 40px rgba(0,0,0,.5)}
+.brand{font-weight:600;letter-spacing:-.02em}.brand em{color:var(--o);font-style:normal}
+#nav{display:flex;gap:.3rem;flex-wrap:wrap}
+.cartpill{cursor:pointer}
+#cnt{box-shadow:0 0 12px var(--o);display:inline-block;min-width:1.4em;margin-left:.3em;padding:0 .35em;border-radius:99px;background:var(--o);color:#000;text-align:center}
+#cnt.bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bump{0%{transform:scale(2.2)}100%{transform:scale(1)}}
+
+/* catálogo */
+.filtros{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}
+.card{display:flex;flex-direction:column;gap:.4rem;padding:1.2rem;border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.1),0 14px 40px rgba(0,0,0,.45);transform:perspective(700px) rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transition:transform .2s}
+.card[hidden]{display:none}
+.card.pop{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.cat{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--o2)}
+.card h3{font-size:1.1rem;font-weight:400}
+.price{font-size:1.7rem;font-weight:200;color:var(--o2);text-shadow:0 0 14px rgba(0,170,255,.65);margin-bottom:.4rem}
+.ph{height:140px;margin-bottom:.4rem;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(160deg,#fff,#e3ecfa);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 8px 24px rgba(0,130,255,.18)}
+.ph img{max-width:92%;max-height:92%;object-fit:contain;mix-blend-mode:multiply;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.ph img.cover{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
+.card:hover .ph img{transform:scale(1.12) rotate(-1.5deg)}
+.fb{width:46%;height:82%;display:grid;place-items:center;opacity:.8;filter:drop-shadow(0 0 6px rgba(0,140,255,.35))}.fb svg{width:100%;height:100%}
+.grid{max-height:max(300px,calc(100vh - 24rem));overflow-y:auto;padding:.5rem;margin:-.5rem;scrollbar-width:thin;scrollbar-color:rgba(10,108,255,.5) transparent}
+
+/* taller y contacto */
+.serv{display:grid;gap:1.4rem;max-width:40rem}
+.serv div{display:flex;gap:1.4rem;align-items:baseline;border-top:1px solid rgba(255,255,255,.15);padding-top:1rem}
+.serv b{font-weight:200;font-size:2.6rem;color:var(--o);text-shadow:0 0 16px rgba(0,170,255,.7)}
+.serv strong{display:block;font-size:1.4rem;font-weight:400}
+.serv span{color:var(--suave)}
+.contacto p{font-size:clamp(1.1rem,2.4vw,1.7rem);margin-bottom:.4rem}
+.contacto .suave{color:var(--suave);margin-bottom:2rem;font-size:1.1rem}
+
+.spacer{position:relative;z-index:0}
+.bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--o),var(--o2));transform-origin:left;transform:scaleX(0);z-index:6;box-shadow:0 0 14px var(--o),0 0 4px var(--o2)}
+
+.grid.sec{grid-template-columns:repeat(auto-fit,minmax(180px,200px))}
+#nav .sm{padding:.5em .95em;white-space:nowrap}
+.top{width:max-content}.cartpill{white-space:nowrap}
+@media (max-width:640px){.grid.sec{grid-template-columns:1fr 1fr}.top{width:calc(100vw - 1rem);gap:.4rem}#nav{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:.3rem .2rem;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}#nav .sm{flex:none}.cartpill{flex:none}.brand{display:none}.top{padding-left:.5rem}.grid{grid-template-columns:1fr 1fr;gap:.6rem}.card{padding:.7rem;border-radius:20px;gap:.2rem}.card h3{font-size:.9rem;line-height:1.25}.price{font-size:1.2rem;margin-bottom:.2rem}.ph{height:84px;border-radius:14px}.panel{padding-top:4.8rem}.tag{margin-bottom:.5rem}h2{font-size:2.2rem;margin-bottom:.8rem}.filtros{margin-bottom:.8rem}}
+@media (max-height:720px){.panel{padding-top:5rem}.sub{margin:1rem 0 1.4rem}h2{margin-bottom:.8rem}.ph{height:100px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* tema claro: fondo azul y blanco, azul neón */
+:root{--o:#0a6cff;--o2:#00c2ff;--txt:#0a1a3a;--suave:#4a5f85}
+html,body{background:#f3f8ff}
+.bg{background:linear-gradient(160deg,#fff 0%,#eaf3ff 55%,#d2e6ff 100%)}
+.blob{opacity:.5}
+.b3{background:radial-gradient(circle,#3d8bff,transparent 70%)}
+.spot{background:radial-gradient(circle,rgba(0,150,255,.2),transparent 60%)}
+.tag{color:var(--o)}
+.g{filter:drop-shadow(0 0 14px rgba(0,140,255,.45))}
+.glass{color:#0a2a66;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.35) 45%,rgba(0,150,255,.3));box-shadow:inset 0 1px 1px #fff,inset 0 -12px 22px rgba(0,150,255,.25),inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(10,108,255,.28),0 12px 32px rgba(0,110,255,.35),0 2px 6px rgba(10,40,120,.18)}
+.glass::before{background:radial-gradient(130px circle at var(--mx,50%) var(--my,0%),rgba(0,190,255,.4),transparent 62%);mix-blend-mode:normal}
+.glass:hover{box-shadow:inset 0 1px 1px #fff,inset 0 -14px 26px rgba(0,150,255,.4),inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 1px rgba(10,108,255,.5),0 18px 48px rgba(0,120,255,.6),0 0 30px rgba(0,190,255,.5)}
+.glass:focus-visible{outline-color:var(--o)}
+.pri,.sel{color:#fff;text-shadow:0 1px 8px rgba(0,40,140,.55);background:linear-gradient(120deg,rgba(40,140,255,.92),rgba(0,92,255,.95),rgba(40,140,255,.92));background-size:200% 100%}
+@keyframes breathe{50%{box-shadow:inset 0 1px 1px #fff,inset 0 -12px 22px rgba(0,150,255,.4),0 0 0 1px rgba(10,108,255,.5),0 14px 60px rgba(0,130,255,.8),0 0 40px rgba(0,200,255,.6)}}
+.rip{background:rgba(0,160,255,.4)}
+.top{background:rgba(255,255,255,.6);box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(10,108,255,.18),0 10px 40px rgba(0,80,200,.25)}
+#cnt{background:var(--o);color:#fff}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.5));box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(10,108,255,.14),0 14px 40px rgba(0,80,200,.2)}
+.cat{color:#0a54d6}
+.price{color:var(--o);text-shadow:0 0 14px rgba(0,140,255,.4)}
+.ph{box-shadow:inset 0 0 0 1px rgba(10,108,255,.12),0 8px 24px rgba(0,110,255,.22)}
+.serv div{border-top-color:rgba(10,40,100,.18)}
+.serv b{color:var(--o);text-shadow:0 0 16px rgba(0,140,255,.45)}
+</style>
+<script>
+(function(){
+  var a='<svg viewBox="0 0 100 100" fill="none" stroke="#0a6cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">';
+  var I={
+    pcs:a+'<rect x="28" y="8" width="44" height="84" rx="7"/><circle cx="50" cy="32" r="10"/><circle cx="50" cy="64" r="10"/><line x1="40" y1="82" x2="60" y2="82"/></svg>',
+    procesadores:a+'<rect x="28" y="28" width="44" height="44" rx="5"/><rect x="40" y="40" width="20" height="20" rx="2"/><path d="M38 16v12M50 16v12M62 16v12M38 72v12M50 72v12M62 72v12M16 38h12M16 50h12M16 62h12M72 38h12M72 50h12M72 62h12"/></svg>',
+    graficas:a+'<rect x="6" y="30" width="88" height="38" rx="6"/><circle cx="32" cy="49" r="12"/><circle cx="68" cy="49" r="12"/><rect x="14" y="68" width="22" height="8" rx="2"/></svg>',
+    ram:a+'<rect x="6" y="34" width="88" height="30" rx="3"/><rect x="16" y="42" width="12" height="14" rx="1"/><rect x="34" y="42" width="12" height="14" rx="1"/><rect x="52" y="42" width="12" height="14" rx="1"/><rect x="70" y="42" width="12" height="14" rx="1"/><path d="M12 64v6M24 64v6M36 64v6M48 64v6M60 64v6M72 64v6M84 64v6"/></svg>',
+    teclados:a+'<rect x="6" y="32" width="88" height="38" rx="6"/><path d="M16 44h6M30 44h6M44 44h6M58 44h6M72 44h6M16 56h6M72 56h12M30 58h36"/></svg>',
+    ratones:a+'<rect x="32" y="10" width="36" height="80" rx="18"/><path d="M50 10v30M32 40h36"/></svg>'
+  };
+  // Si una foto no carga: 1) prueba img/img/ y la raíz (por si la carpeta se extrajo anidada), 2) dibuja un icono
+  document.addEventListener("error",function(e){
+    var im=e.target;
+    if(!im||im.tagName!=="IMG"||!im.closest||!im.closest(".ph"))return;
+    var f=im.getAttribute("src").split("?")[0].split("/").pop();
+    var n=+(im.getAttribute("data-try")||0);
+    var alt=["img/img/"+f,f];
+    if(n<alt.length){
+      im.setAttribute("data-try",n+1);
+      im.src=alt[n]+"?v=3";
+      return;
+    }
+    console.warn("[tienda] No se encuentra la imagen:",f,"-> comprueba que está en la carpeta img junto a index.html");
+    var c=im.closest(".card"),t=c?c.getAttribute("data-cat"):"pcs";
+    var d=document.createElement("div");
+    d.className="fb";d.innerHTML=I[t]||I.pcs;
+    im.replaceWith(d);
+  },true);
+})();
+</script>
+</head>
+<body>
+<div class="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<div class="spot"></div>
+
+<header class="top">
+  <nav id="nav">
+    <button class="glass sm" data-go="0">Inicio</button>
+    <button class="glass sm" data-go="1">Catálogo</button>
+    <button class="glass sm" data-go="2">Sobremesas</button>
+    <button class="glass sm" data-go="3">Ratones</button>
+    <button class="glass sm" data-go="4">Teclados</button>
+    <button class="glass sm" data-go="5">RAMs</button>
+    <button class="glass sm" data-go="6">Tarjetas gráficas</button>
+    <button class="glass sm" data-go="7">Contacto</button>
+    <button class="glass sm" data-go="8">Ofertas</button>
+  </nav>
+  <a class="glass sm cartpill" href="carrito.html">Carrito<b id="cnt">0</b></a>
+</header>
+
+<main class="stage"><div class="track" id="track">
+
+  <section class="panel" style="--i:0"><div class="in">
+    <p class="tag rv" style="--d:0">Tienda y taller de informática</p>
+    <h1 class="rv" style="--d:1">Ordenadores<br><span class="g">que vuelan.</span></h1>
+    <p class="sub rv" style="--d:2">Portátiles, componentes y configuración a medida. Desliza con el ratón y descubre.</p>
+    <div class="row rv" style="--d:3">
+      <button class="glass pri" data-go="1">Ver catálogo</button>
+      <button class="glass" data-go="7">Contacto</button>
+    </div>
+  </div></section>
+
+  <section class="panel" style="--i:1"><div class="in">
+    <p class="tag rv" style="--d:0">Productos</p>
+    <h2 class="rv" style="--d:1">Catálogo</h2>
+    <div class="filtros rv" style="--d:2">
+      <button class="glass sm sel" data-filtro="todos">Todos</button>
+      <button class="glass sm" data-filtro="pcs">Sobremesas</button>
+      <button class="glass sm" data-filtro="procesadores">Procesadores</button>
+      <button class="glass sm" data-filtro="ram">RAMs</button>
+      <button class="glass sm" data-filtro="graficas">Tarjetas gráficas</button>
+      <button class="glass sm" data-filtro="teclados">Teclados</button>
+      <button class="glass sm" data-filtro="ratones">Ratones</button>
+    </div>
+    <div class="grid rv" style="--d:3" data-grid="todos"></div>
+  </div></section>
+
+  <section class="panel" style="--i:2"><div class="in">
+    <p class="tag rv" style="--d:0">Equipos completos</p>
+    <h2 class="rv" style="--d:1">Ordenadores sobremesa</h2>
+    <div class="grid sec rv" style="--d:2" data-grid="pcs"></div>
+  </div></section>
+
+  <section class="panel" style="--i:3"><div class="in">
+    <p class="tag rv" style="--d:0">Periféricos</p>
+    <h2 class="rv" style="--d:1">Ratones</h2>
+    <div class="grid sec rv" style="--d:2" data-grid="ratones"></div>
+  </div></section>
+
+  <section class="panel" style="--i:4"><div class="in">
+    <p class="tag rv" style="--d:0">Periféricos</p>
+    <h2 class="rv" style="--d:1">Teclados</h2>
+    <div class="grid sec rv" style="--d:2" data-grid="teclados"></div>
+  </div></section>
+
+  <section class="panel" style="--i:5"><div class="in">
+    <p class="tag rv" style="--d:0">Memoria</p>
+    <h2 class="rv" style="--d:1">RAMs</h2>
+    <div class="grid sec rv" style="--d:2" data-grid="ram"></div>
+  </div></section>
+
+  <section class="panel" style="--i:6"><div class="in">
+    <p class="tag rv" style="--d:0">Rendimiento</p>
+    <h2 class="rv" style="--d:1">Tarjetas gráficas</h2>
+    <div class="grid sec rv" style="--d:2" data-grid="graficas"></div>
+  </div></section>
+
+  <section class="panel contacto" style="--i:7"><div class="in">
+    <p class="tag rv" style="--d:0">Contacto</p>
+    <h2 class="rv" style="--d:1"><span class="g">Hablemos.</span></h2>
+    <p class="rv" style="--d:2">andresjaviermarinlopez@gmail.com</p>
+    <p class="suave rv" style="--d:2">Lunes a sábado, de 9:00 a 18:00</p>
+    <a class="glass pri rv" style="--d:3" href="mailto:andresjaviermarinlopez@gmail.com">Escríbeme</a>
+  </div></section>
+
+  <section class="panel" style="--i:8"><div class="in">
+    <p class="tag rv" style="--d:0">Promociones</p>
+    <h2 class="rv" style="--d:1">Ofertas</h2>
+    <p class="sub rv" style="--d:2">Aquí irán los descuentos y promociones de la tienda. Escríbeme si quieres que te avise de las próximas.</p>
+    <div class="row rv" style="--d:3">
+      <button class="glass pri" data-go="1">Ver catálogo</button>
+      <a class="glass" href="mailto:andresjaviermarinlopez@gmail.com">Escríbeme</a>
+    </div>
+  </div></section>
+
+</div></main>
+
+<div class="spacer" id="spacer"></div>
+<div class="bar" id="bar"></div>
+
+<script>
+(function () {
+  /* ===== LISTA DE PRODUCTOS (edita aquí: se actualiza en el Catálogo y en cada apartado) =====
+     c = categoría: pcs, procesadores, ram, graficas, teclados, ratones
+     i = foto (carpeta img)  t = etiqueta  n = nombre  p = precio en euros  a = descripción de la foto  cv = 1 para rellenar el recuadro */
+  var P = [
+    { c:"pcs", i:"pc-premontado.jpg", t:"PC premontado", n:"PC premontado ord.", p:1899, cv:1, a:"PC premontado con torre de cristal templado y ventiladores RGB" },
+    { c:"pcs", i:"pc-sobremesa-gaming.jpg", t:"PC sobremesa", n:"PC sobremesa ord. Gaming", p:1499, a:"PC de sobremesa gaming negro con ventiladores RGB" },
+    { c:"pcs", i:"pc-sobremesa-white.jpg", t:"PC sobremesa", n:"PC sobremesa ord. White", p:1299, a:"PC de sobremesa blanco con cristal panorámico e iluminación RGB" },
+    { c:"pcs", i:"pc-sobremesa-creator.jpg", t:"PC sobremesa", n:"PC sobremesa ord. Creator", p:2499, a:"PC de sobremesa blanco con refrigeración líquida y gráfica MSI" },
+    { c:"pcs", i:"pc-sobremesa-streaming.jpg", t:"PC sobremesa", n:"PC sobremesa ord. Streaming", p:1299, a:"PC de sobremesa negro con ventiladores azules, procesador Intel y gráfica RTX" },
+
+    { c:"procesadores", i:"ryzen-7-9000.jpg", t:"Procesador", n:"AMD Ryzen 7 9800X3D", p:479, a:"Caja del procesador AMD Ryzen serie 9000 con 3D V-Cache" },
+    { c:"procesadores", i:"ryzen-7-9000.jpg", t:"Procesador", n:"AMD Ryzen 9 9950X3D", p:699, a:"Caja del procesador AMD Ryzen serie 9000 con 3D V-Cache" },
+    { c:"procesadores", i:"ryzen-5-9600x.jpg", t:"Procesador", n:"AMD Ryzen 5 9600X", p:279, a:"Procesador AMD Ryzen 5 9600X" }, // sin foto: sale un dibujo
+    { c:"procesadores", i:"intel-core-i5-13gen.jpg", t:"Procesador", n:"Intel Core i5 13.ª generación", p:219, a:"Caja del procesador Intel Core i5 de 13.ª generación" },
+    { c:"procesadores", i:"intel-core-i5-6gen.jpg", t:"Procesador", n:"Intel Core i5 6.ª generación", p:69, a:"Caja del procesador Intel Core i5 de 6.ª generación" },
+    { c:"procesadores", i:"intel-core-i7-7gen.jpg", t:"Procesador", n:"Intel Core i7 7.ª generación", p:119, a:"Caja del procesador Intel Core i7 de 7.ª generación" },
+
+    { c:"ram", i:"ram-corsair-vengeance.jpg", t:"Memoria RAM", n:"Corsair Vengeance RGB DDR5", p:129, a:"Kit de dos módulos de memoria Corsair Vengeance RGB DDR5" },
+    { c:"ram", i:"ram-verbatim-ddr4-8gb.jpg", t:"Memoria RAM", n:"Verbatim DDR4 8 GB 3200 MHz", p:29, a:"Módulo de memoria Verbatim UDIMM DDR4 de 8 GB a 3200 MHz" },
+    { c:"ram", i:"ram-modulos.jpg", t:"Memoria RAM", n:"Módulos de memoria RAM DDR", p:35, cv:1, a:"Módulos de memoria RAM DDR" }, // QUITAR: la foto lleva marca de agua de Getty Images
+
+    { c:"graficas", i:"msi-rtx-5090.jpg", t:"Tarjeta gráfica", n:"MSI GeForce RTX 5090 Gaming Trio OC 32 GB", p:2799, a:"Tarjeta gráfica MSI GeForce RTX 5090 Gaming Trio OC con su caja" },
+    { c:"graficas", i:"rtx-5070-ti.jpg", t:"Tarjeta gráfica", n:"NVIDIA GeForce RTX 5070 Ti 16 GB", p:849, a:"Tarjeta gráfica NVIDIA GeForce RTX 5070 Ti" }, // sin foto: sale un dibujo
+    { c:"graficas", i:"rtx-5080.jpg", t:"Tarjeta gráfica", n:"NVIDIA GeForce RTX 5080 16 GB", p:1199, a:"Tarjeta gráfica NVIDIA GeForce RTX 5080" }, // sin foto: sale un dibujo
+    { c:"graficas", i:"radeon-rx-9070-xt.jpg", t:"Tarjeta gráfica", n:"AMD Radeon RX 9070 XT 16 GB", p:679, a:"Tarjeta gráfica AMD Radeon RX 9070 XT" }, // sin foto: sale un dibujo
+
+    { c:"teclados", i:"teclado-gaming-rgb.jpg", t:"Teclado", n:"Teclado gaming RGB", p:79, cv:1, a:"Teclado gaming con retroiluminación RGB por zonas" },
+    { c:"teclados", i:"teclado-corsair-rgb.jpg", t:"Teclado", n:"Teclado mecánico Corsair RGB", p:139, a:"Teclado mecánico Corsair con iluminación RGB y reposamuñecas" },
+    { c:"teclados", i:"teclado-60-rgb.jpg", t:"Teclado", n:"Teclado mecánico compacto 60 % RGB", p:99, cv:1, a:"Teclado mecánico compacto 60 % con iluminación RGB" },
+
+    { c:"ratones", i:"raton-ligero-rgb.jpg", t:"Ratón", n:"Ratón gaming ligero RGB", p:29, a:"Ratón gaming ligero con carcasa de panal e iluminación RGB" },
+    { c:"ratones", i:"raton-inalambrico.jpg", t:"Ratón", n:"Ratón gaming inalámbrico", p:39, a:"Ratón gaming inalámbrico" }, // QUITAR: ilustración con marca de agua de Dreamstime
+    { c:"ratones", i:"raton-gaming-rgb.jpg", t:"Ratón", n:"Ratón gaming con luces RGB", p:25, a:"Ratón gaming negro con luces azules y botón DPI" }
+  ];
+  function euros(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " €"; }
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+  function tarjeta(x) {
+    return '<article class="card" data-cat="' + x.c + '"><div class="ph"><img' + (x.cv ? ' class="cover"' : '') +
+      ' src="img/' + x.i + '?v=3" alt="' + esc(x.a) + '"></div><span class="cat">' + x.t + '</span><h3>' + esc(x.n) +
+      '</h3><span class="price">' + euros(x.p) + '</span><button class="glass sm add" data-n="' + esc(x.n) +
+      '" data-p="' + x.p + '">Añadir</button></article>';
+  }
+  [].slice.call(document.querySelectorAll("[data-grid]")).forEach(function (g) {
+    var k = g.getAttribute("data-grid");
+    g.innerHTML = P.filter(function (x) { return k === "todos" || x.c === k; }).map(tarjeta).join("");
+  });
+
+  var panels = [].slice.call(document.querySelectorAll(".panel")), N = panels.length;
+  var track = document.getElementById("track"), bar = document.getElementById("bar");
+  var root = document.documentElement, navBtns = [].slice.call(document.querySelectorAll("#nav .glass"));
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cur = 0, target = 0, active = -1;
+
+  function setSpacer() { document.getElementById("spacer").style.height = ((N - 1) * 1.1 + 1) * 100 + "vh"; }
+  function max() { return root.scrollHeight - innerHeight; }
+  function onScroll() { target = max() > 0 ? Math.min(1, scrollY / max()) : 0; }
+  function go(i) { scrollTo({ top: max() * i / (N - 1), behavior: reduce ? "auto" : "smooth" }); }
+
+  function frame() {
+    cur += (target - cur) * (reduce ? 1 : 0.08);
+    if (Math.abs(target - cur) < 0.0001) cur = target;
+    var x = cur * (N - 1) * innerWidth, y = cur * (N - 1) * innerHeight * 0.14;
+    track.style.transform = "translate3d(" + (-x) + "px," + (-y) + "px,0)";
+    root.style.setProperty("--p", cur.toFixed(4));
+    bar.style.transform = "scaleX(" + cur + ")";
+    var i = Math.round(cur * (N - 1));
+    if (i !== active) {
+      active = i;
+      panels.forEach(function (p, k) { p.classList.toggle("on", k === i); });
+      navBtns.forEach(function (b, k) { b.classList.toggle("sel", k === i); if (k === i && innerWidth <= 640 && b.scrollIntoView) b.scrollIntoView({ inline: "center", block: "nearest" }); });
+    }
+    requestAnimationFrame(frame);
+  }
+
+  setSpacer(); onScroll();
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", function () { setSpacer(); onScroll(); });
+  addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") go(Math.min(N - 1, active + 1));
+    if (e.key === "ArrowLeft") go(Math.max(0, active - 1));
+  });
+  requestAnimationFrame(frame);
+
+  document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]");
+    if (g) go(+g.getAttribute("data-go"));
+    var b = e.target.closest(".glass");
+    if (b) {
+      var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2, rp = document.createElement("span");
+      rp.className = "rip";
+      rp.style.cssText = "width:" + s + "px;height:" + s + "px;left:" + (e.clientX - r.left - s / 2) + "px;top:" + (e.clientY - r.top - s / 2) + "px";
+      b.appendChild(rp);
+      setTimeout(function () { rp.remove(); }, 700);
+    }
+  });
+
+  document.addEventListener("pointermove", function (e) {
+    root.style.setProperty("--cx", e.clientX + "px");
+    root.style.setProperty("--cy", e.clientY + "px");
+    var b = e.target.closest(".glass");
+    if (b) {
+      var r = b.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      b.style.setProperty("--mx", mx + "px"); b.style.setProperty("--my", my + "px");
+      b.style.setProperty("--tx", (mx - r.width / 2) * 0.18 + "px");
+      b.style.setProperty("--ty", (my - r.height / 2) * 0.28 + "px");
+    }
+    var c = e.target.closest(".card");
+    if (c) {
+      var q = c.getBoundingClientRect();
+      c.style.setProperty("--rx", ((e.clientX - q.left) / q.width - 0.5) * 14 + "deg");
+      c.style.setProperty("--ry", -((e.clientY - q.top) / q.height - 0.5) * 14 + "deg");
+    }
+  });
+  document.addEventListener("pointerout", function (e) {
+    var b = e.target.closest && e.target.closest(".glass");
+    if (b && !b.contains(e.relatedTarget)) { b.style.setProperty("--tx", "0px"); b.style.setProperty("--ty", "0px"); }
+    var c = e.target.closest && e.target.closest(".card");
+    if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); }
+  });
+
+  /* filtros */
+  var filtros = [].slice.call(document.querySelectorAll("[data-filtro]"));
+  var cards = [].slice.call(document.querySelectorAll('[data-grid="todos"] .card'));
+  filtros.forEach(function (f) {
+    f.addEventListener("click", function () {
+      var v = f.getAttribute("data-filtro");
+      filtros.forEach(function (x) { x.classList.toggle("sel", x === f); });
+      cards.forEach(function (c) {
+        var show = v === "todos" || c.getAttribute("data-cat") === v;
+        c.hidden = !show;
+        if (show) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
+      });
+    });
+  });
+
+  /* carrito */
+  var carrito = [], cnt = document.getElementById("cnt");
+  function leer() {
+    try { carrito = JSON.parse(localStorage.getItem("carrito")) || []; } catch (e) { carrito = []; }
+  }
+  function pintar(anim) {
+    cnt.textContent = carrito.length;
+    if (anim) { cnt.classList.remove("bump"); void cnt.offsetWidth; cnt.classList.add("bump"); }
+  }
+  leer();
+  pintar(false);
+  // al volver desde la página del carrito, refresca el contador
+  addEventListener("pageshow", function () { leer(); pintar(false); });
+  [].slice.call(document.querySelectorAll(".add")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      carrito.push({ nombre: btn.getAttribute("data-n"), precio: +btn.getAttribute("data-p") });
+      try { localStorage.setItem("carrito", JSON.stringify(carrito)); } catch (e) {}
+      pintar(true);
+      btn.textContent = "Añadido";
+      setTimeout(function () { btn.textContent = "Añadir"; }, 1200);
+    });
+  });
+})();
+</script>
+</body>
+</html>
+
+

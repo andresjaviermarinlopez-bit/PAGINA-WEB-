@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comprobar imágenes</title>
+<style>body{font-family:system-ui,Arial,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#0a1a3a}
+h1{font-weight:300}li{display:flex;align-items:center;gap:.8rem;padding:.4rem 0;border-bottom:1px solid #dde7f7;list-style:none}
+img{width:56px;height:42px;object-fit:contain;background:#f3f8ff;border-radius:6px}.ok{color:#0a8a3a}.no{color:#c0262d;font-weight:600}
+code{background:#eef4ff;padding:.1rem .35rem;border-radius:4px}ul{padding:0}#r{margin:1rem 0;font-size:1.1rem}</style></head><body>
+<h1>Comprobar imágenes</h1>
+<p>Esta página busca cada foto en <code id="base"></code></p>
+<p id="r">Comprobando…</p><ul id="l"></ul>
+<script>
+var F=["pc-premontado","pc-sobremesa-gaming","pc-sobremesa-white","pc-sobremesa-creator","pc-sobremesa-streaming","ryzen-7-9000","intel-core-i5-13gen","intel-core-i5-6gen","intel-core-i7-7gen","ram-corsair-vengeance","ram-verbatim-ddr4-8gb","ram-modulos","msi-rtx-5090","teclado-gaming-rgb","teclado-corsair-rgb","teclado-60-rgb","raton-ligero-rgb","raton-inalambrico","raton-gaming-rgb"];
+var base=new URL("img/",location.href).href;document.getElementById("base").textContent=base;
+var l=document.getElementById("l"),bad=0,done=0;
+F.forEach(function(n){
+  var li=document.createElement("li"),im=new Image(),st=document.createElement("span");
+  st.textContent="…";li.appendChild(im);li.appendChild(document.createTextNode(n+".jpg"));li.appendChild(st);l.appendChild(li);
+  im.onload=function(){st.textContent="OK";st.className="ok";fin();};
+  im.onerror=function(){st.textContent="NO ENCONTRADA";st.className="no";bad++;fin();};
+  im.src="img/"+n+".jpg?x="+Date.now();
+});
+function fin(){done++;if(done<F.length)return;
+  document.getElementById("r").innerHTML=bad?'<b class="no">Faltan '+bad+' de '+F.length+' imágenes.</b> Comprueba que la carpeta <code>img</code> está junto a <code>index.html</code> y que no hay otra carpeta <code>img</code> dentro.':'<b class="ok">Las '+F.length+' imágenes están bien.</b> Si la tienda no las muestra, pulsa Ctrl + F5.';}
+</script></body></html>

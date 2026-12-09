@@ -1,0 +1,38 @@
+<?php
+// Cada imagen: ruta desde la raíz del servidor (empieza por /) o URL completa.
+// Guarda las fotos en: mi_pagina_de_ordenadores/img/
+$base = '/mi_pagina_de_ordenadores/img/';
+$productos = [
+  ['categoria' => 'PC premontado', 'nombre' => 'PC premontado con torre de cristal templado y frontal de lamas de madera', 'imagen' => $base . 'pc-premontado.jpg', 'precio' => '1.899 €'],
+  ['categoria' => 'Procesador', 'nombre' => 'AMD Ryzen 7 9000 3D V-Cache', 'imagen' => $base . 'ryzen-7.jpg', 'precio' => '479 €'],
+  ['categoria' => 'Memoria RAM', 'nombre' => 'Corsair Vengeance RGB DDR5', 'imagen' => $base . 'corsair-ram.jpg', 'precio' => '129 €'],
+  ['categoria' => 'Tarjeta gráfica', 'nombre' => 'MSI GeForce RTX 5090 Gaming Trio OC 32 GB', 'imagen' => $base . 'rtx-5090.jpg', 'precio' => '2.799 €'],
+];
+// Marcador gris que se muestra si la foto no carga
+$vacio = "data:image/svg+xml;utf8," . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260"><rect width="100%" height="100%" fill="#e6e9ee"/><text x="50%" y="50%" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#5b6675">Imagen no encontrada</text></svg>');
+?>
+<style>
+  .tienda{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;max-width:1100px;margin:0 auto;padding:1rem;font-family:system-ui,sans-serif}
+  .tienda article{background:#fff;border:1px solid #d5dbe2;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;color:#1b2430}
+  .tienda img{width:100%;height:200px;object-fit:contain;background:#fff;padding:.5rem}
+  .tienda .info{padding:1rem;display:flex;flex-direction:column;gap:.4rem;flex:1}
+  .tienda small{color:#5b6675}
+  .tienda h3{margin:0;font-size:1rem}
+  .tienda .precio{font-weight:700;font-size:1.15rem;margin-top:auto}
+  .tienda button{background:#1f5fd6;color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font-weight:600;cursor:pointer;align-self:flex-start}
+</style>
+
+<section class="tienda">
+  <?php foreach ($productos as $p): ?>
+    <article>
+      <img src="<?= htmlspecialchars($p['imagen']) ?>" alt="<?= htmlspecialchars($p['nombre']) ?>"
+           onerror="this.onerror=null;this.src='<?= $vacio ?>';console.warn('No carga la imagen:', '<?= htmlspecialchars($p['imagen']) ?>');">
+      <div class="info">
+        <small><?= htmlspecialchars($p['categoria']) ?></small>
+        <h3><?= htmlspecialchars($p['nombre']) ?></h3>
+        <span class="precio"><?= htmlspecialchars($p['precio']) ?></span>
+        <button type="button">Añadir</button>
+      </div>
+    </article>
+  <?php endforeach; ?>
+</section>
